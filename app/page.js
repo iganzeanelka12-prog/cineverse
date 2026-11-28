@@ -1,68 +1,76 @@
-import Image from "next/image";
+import Navbar from "@/components/navbar";
+import Billboard from "@/components/Billboard";
+import MovieRow from "@/components/MovieRow";
+import {
+  getTrendingAll,
+  getPopularMovies,
+  getNowPlayingMovies,
+  getTopRatedMovies,
+  getUpcomingMovies,
+  getPopularTVShows,
+} from "@/lib/tmdb";
+import { isTitle } from "@/lib/media";
 import styles from "./page.module.css";
 
-export default function Home() {
+export const metadata = {
+  title: "CineVerse — Home",
+};
+
+export default async function Home() {
+  const [trending, popularMovies, nowPlaying, topRated, upcoming, popularTV] =
+    await Promise.all([
+      getTrendingAll(),
+      getPopularMovies(),
+      getNowPlayingMovies(),
+      getTopRatedMovies(),
+      getUpcomingMovies(),
+      getPopularTVShows(),
+    ]);
+
+  const featured =
+    trending
+      .filter(isTitle)
+      .find((item) => item.backdrop_path && item.overview) ??
+    trending.filter(isTitle)[0];
+
   return (
     <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+      <Navbar />
+
+      <Billboard item={featured} />
+
+      <main className={styles.rows}>
+        <MovieRow title="Trending Now" items={trending} href="/browse/trending" />
+        <MovieRow
+          title="Popular Movies"
+          items={popularMovies}
+          href="/browse/popular"
+          mediaType="movie"
         />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        <MovieRow
+          title="New Releases"
+          items={nowPlaying}
+          href="/browse/now-playing"
+          mediaType="movie"
+        />
+        <MovieRow
+          title="Top Rated"
+          items={topRated}
+          href="/browse/top-rated"
+          mediaType="movie"
+        />
+        <MovieRow
+          title="Upcoming"
+          items={upcoming}
+          href="/browse/upcoming"
+          mediaType="movie"
+        />
+        <MovieRow
+          title="Popular TV Shows"
+          items={popularTV}
+          href="/browse/tv"
+          mediaType="tv"
+        />
       </main>
     </div>
   );

@@ -1,0 +1,53 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(109, 109, 110, 0.7);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.button:hover {
+  background: rgba(109, 109, 110, 0.45);
+  border-color: #fff;
+}
+
+.button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.saved {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: transparent;
+  color: #000;
+}
+
+.saved:hover {
+  background: #fff;
+  color: #000;
+}
+
+@media (max-width: 600px) {
+  .button {
+    padding: 9px 18px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

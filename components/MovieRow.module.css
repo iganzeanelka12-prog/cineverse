@@ -1,0 +1,94 @@
+.row {
+  margin-top: 26px;
+}
+
+.heading {
+  margin: 0 0 12px;
+  padding: 0 3%;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #e5e5e5;
+}
+
+.heading a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.heading a:hover {
+  color: #fff;
+}
+
+.wrap {
+  position: relative;
+}
+
+.track {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 8px 3% 22px;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.arrow {
+  position: absolute;
+  top: 8px;
+  bottom: 22px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 3.5%;
+  min-width: 40px;
+  border: 0;
+  background: rgba(20, 20, 20, 0.65);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.wrap:hover .arrow,
+.arrow:focus-visible {
+  opacity: 1;
+}
+
+.arrow:hover {
+  background: rgba(20, 20, 20, 0.9);
+}
+
+.left {
+  left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.right {
+  right: 0;
+  border-radius: 4px 0 0 4px;
+}
+
+@media (max-width: 900px) {
+  .arrow {
+    display: none;
+  }
+
+  .heading {
+    font-size: 1.15rem;
+  }
+
+  .track {
+    padding-bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
+  }
+
+}
