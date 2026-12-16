@@ -1,0 +1,46 @@
+.footer {
+  border-top: 1px solid #262626;
+  background: #0b0b0b;
+  color: #8c8c8c;
+}
+
+.inner {
+  display: grid;
+  gap: 14px;
+  padding: 34px 3% 44px;
+  max-width: 1400px;
+}
+
+.brand {
+  margin: 0;
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: 26px;
+  letter-spacing: 1px;
+  line-height: 1;
+  color: #e50914;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+.links a {
+  font-size: 0.82rem;
+  color: #c7c7c7;
+  text-decoration: none;
+}
+
+.links a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.credit {
+  margin: 0;
+  max-width: 760px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: #7a7a7a;
+}

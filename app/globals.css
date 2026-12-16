@@ -245,7 +245,7 @@ img {
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1100px) {
+@media (max-width: 1280px) {
   .nav__links { display: none; }
   .nav__browse { display: block; }
 }
@@ -254,6 +254,12 @@ img {
   .nav__logo { font-size: 26px; margin-right: 4px; }
   .nav__right { gap: 8px; }
   .nav__search.is-open input { width: 130px; }
+
+  /* The open search box needs the full bar width on small screens. */
+  .nav--search-open .nav__logo,
+  .nav--search-open .nav__browse {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

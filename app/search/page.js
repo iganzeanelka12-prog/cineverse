@@ -7,8 +7,9 @@ export const metadata = {
 };
 
 export default async function SearchPage({ searchParams }) {
-  const { q } = await searchParams;
+  const { q, page } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
+  const currentPage = Math.max(1, Number(page) || 1);
 
   return (
     <div className={styles.page}>
@@ -21,7 +22,7 @@ export default async function SearchPage({ searchParams }) {
         </h1>
       </header>
 
-      <SearchResults query={query} />
+      <SearchResults query={query} page={currentPage} />
     </div>
   );
 }

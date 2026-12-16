@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import { WatchlistProvider } from "@/components/WatchlistProvider";
+import SiteFooter from "@/components/SiteFooter";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -27,7 +28,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
-        <WatchlistProvider>{children}</WatchlistProvider>
+        <WatchlistProvider>
+          {children}
+          <SiteFooter />
+        </WatchlistProvider>
       </body>
     </html>
   );

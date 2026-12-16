@@ -8,6 +8,7 @@ const LINKS = [
   { label: "Home", href: "/" },
   { label: "Movies", href: "/browse/popular" },
   { label: "TV Shows", href: "/browse/tv" },
+  { label: "Free to Watch", href: "/free" },
   { label: "Trending", href: "/browse/trending" },
   { label: "Top Rated", href: "/browse/top-rated" },
   { label: "Upcoming", href: "/browse/upcoming" },
@@ -16,6 +17,7 @@ const LINKS = [
 
 const ACCOUNT_LINKS = [
   { label: "My Watchlist", href: "/watchlist" },
+  { label: "Free to Watch", href: "/free" },
   { label: "Trending Now", href: "/browse/trending" },
   { label: "Top Rated", href: "/browse/top-rated" },
 ];
@@ -102,7 +104,10 @@ export default function Navbar({
   const toggle = (name) => setMenu((m) => (m === name ? null : name));
 
   return (
-    <header className={`nav${scrolled ? " nav--scrolled" : ""}`} ref={barRef}>
+    <header
+      className={`nav${scrolled ? " nav--scrolled" : ""}${searchOpen ? " nav--search-open" : ""}`}
+      ref={barRef}
+    >
       <div className="nav__left">
         <Link href="/" className="nav__logo" aria-label={`${logo} home`}>
           {logo}

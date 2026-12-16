@@ -1,0 +1,176 @@
+.page {
+  min-height: 100vh;
+  background: #141414;
+  color: #fff;
+}
+
+.main {
+  padding: 26px 3% 40px;
+}
+
+.playerWrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.info {
+  max-width: 1180px;
+  margin: 26px auto 0;
+}
+
+.head {
+  display: grid;
+  gap: 8px;
+}
+
+.badge {
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: #e50914;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #a3a3a3;
+}
+
+.overview {
+  max-width: 78ch;
+  margin: 18px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #d0d0d0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+  border: 1px solid #3d3d3d;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e5e5e5;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.secondary:hover {
+  background: #242424;
+  border-color: #5a5a5a;
+}
+
+.match {
+  display: flex;
+  gap: 16px;
+  max-width: 520px;
+  margin-top: 26px;
+  padding: 16px;
+  border: 1px solid #2b2b2b;
+  border-radius: 8px;
+  background: #191919;
+}
+
+.matchPoster {
+  flex: none;
+  width: 74px;
+  height: 111px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: #2a2a2a;
+}
+
+.matchLabel {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8c8c8c;
+}
+
+.matchTitle {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.matchMeta {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: #a3a3a3;
+}
+
+.matchLink {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+}
+
+.section {
+  margin-top: 44px;
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #e5e5e5;
+}
+
+.legal {
+  max-width: 78ch;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: #7f7f7f;
+}
+
+.legal a {
+  color: #b8b8b8;
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 14px 0 32px;
+  }
+
+  .playerWrap {
+    border-radius: 0;
+  }
+
+  .info {
+    padding: 0 3%;
+  }
+
+  .match {
+    max-width: none;
+  }
+}

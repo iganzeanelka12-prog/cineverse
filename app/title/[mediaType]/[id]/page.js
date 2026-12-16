@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/navbar";
 import MovieRow from "@/components/MovieRow";
 import WatchlistButton from "@/components/WatchlistButton";
+import WatchProviders from "@/components/WatchProviders";
+import Subtitles from "@/components/Subtitles";
+import VideoPlayer from "@/components/VideoPlayer";
 import {
   backdropUrl,
   dateOf,
@@ -16,7 +19,8 @@ import {
   titleOf,
   yearOf,
 } from "@/lib/media";
-import { getTitleDetails } from "@/lib/tmdb";
+import { getTitleDetails, getWatchProviders } from "@/lib/tmdb";
+import { findFreeCopy } from "@/lib/archive";
 import styles from "./detail.module.css";
 
 const PlayIcon = () => (
@@ -70,11 +74,23 @@ export default async function TitlePage({ params }) {
     throw error;
   }
 
+  /* Availability is a bonus: a provider outage must not break the page. */
+  const providers = await getWatchProviders(mediaType, numericId).catch(
+    () => ({})
+  );
+
   const title = titleOf(data);
   const year = yearOf(data);
   const releaseDate = formatDate(dateOf(data));
   const genres = (data.genres || []).map((genre) => genre.name);
   const trailer = findTrailer(data.videos);
+
+  /* A full film is offered only when the Internet Archive states a free
+     licence for the same title. A failure must not break the page. */
+  const freeCopy =
+    mediaType === "movie"
+      ? await findFreeCopy({ title, year }).catch(() => null)
+      : null;
   const cast = (data.credits?.cast || []).slice(0, 12);
   const recommendations = data.recommendations?.results || [];
 
@@ -149,8 +165,24 @@ export default async function TitlePage({ params }) {
 
             <div className={styles.actions}>
               <WatchlistButton item={data} />
+              <Link
+                href={`/watch/${mediaType}/${data.id}`}
+                className={styles.watchNow}
+              >
+                <PlayIcon />
+                Watch Now
+              </Link>
+              {freeCopy && (
+                <a href="#watch" className={styles.watch}>
+                  <PlayIcon />
+                  Watch Free
+                </a>
+              )}
               {trailer && (
-                <a href="#trailer" className={styles.trailer}>
+                <a
+                  href="#trailer"
+                  className={`${styles.trailer}${freeCopy ? ` ${styles.trailerAlt}` : ""}`}
+                >
                   <PlayIcon />
                   Watch Trailer
                 </a>
@@ -169,6 +201,40 @@ export default async function TitlePage({ params }) {
       </section>
 
       <main className={styles.body}>
+        {freeCopy && (
+          <section id="watch" className={styles.section}>
+            <h2 className={styles.sectionTitle}>Watch Free</h2>
+
+            <div className={styles.videoWrap}>
+              <VideoPlayer
+                id={`archive-${freeCopy.identifier}`}
+                src={freeCopy.videoUrl}
+                streamType="mp4"
+                poster={freeCopy.poster}
+                title={title}
+                fallbackUrl={freeCopy.itemUrl}
+                fallbackLabel="Open on Internet Archive"
+                meta={{
+                  mediaType: "archive",
+                  id: freeCopy.identifier,
+                  title,
+                  poster: freeCopy.poster,
+                  href: `/watch/${freeCopy.identifier}`,
+                }}
+              />
+            </div>
+
+            <p className={styles.watchNote}>
+              Full film from the Internet Archive, which offers it under a
+              public-domain or Creative Commons licence.{" "}
+              <a href={freeCopy.itemUrl} target="_blank" rel="noreferrer noopener">
+                Check the licence
+              </a>
+              .
+            </p>
+          </section>
+        )}
+
         <section id="trailer" className={styles.section}>
           <h2 className={styles.sectionTitle}>Trailer</h2>
 
@@ -224,6 +290,19 @@ export default async function TitlePage({ params }) {
             </ul>
           </section>
         )}
+
+        <WatchProviders providers={providers} />
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Subtitles</h2>
+          <Subtitles
+            tmdbId={data.id}
+            mediaType={mediaType}
+            query={title}
+            season={mediaType === "tv" ? 1 : undefined}
+            episode={mediaType === "tv" ? 1 : undefined}
+          />
+        </section>
 
         {recommendations.length > 0 && (
           <MovieRow

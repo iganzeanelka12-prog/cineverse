@@ -158,6 +158,67 @@
   background: rgba(255, 255, 255, 0.75);
 }
 
+.watchNow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 32px;
+  border-radius: 999px;
+  background: #e50914;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(229, 9, 20, 0.28);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.watchNow:hover {
+  background: #b20710;
+  transform: translateY(-1px);
+}
+
+.watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 28px;
+  border: 1px solid #6b6b6b;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.watch:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #8c8c8c;
+}
+
+.trailerAlt {
+  background: transparent;
+  border: 1px solid #6b6b6b;
+  color: #fff;
+}
+
+.trailerAlt:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.watchNote {
+  width: min(100%, 980px);
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: #a3a3a3;
+}
+
+.watchNote a {
+  color: #d0d0d0;
+}
+
 .overview {
   max-width: 68ch;
   margin: 0;
@@ -311,7 +372,9 @@
     font-size: 0.85rem;
   }
 
-  .trailer {
+  .trailer,
+  .watch,
+  .watchNow {
     padding: 9px 20px;
     font-size: 0.95rem;
   }
@@ -323,7 +386,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .back,
-  .trailer {
+  .trailer,
+  .watch,
+  .watchNow {
     transition: none;
   }
 }

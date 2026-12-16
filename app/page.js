@@ -1,5 +1,6 @@
 import Navbar from "@/components/navbar";
 import Billboard from "@/components/Billboard";
+import ContinueWatching from "@/components/ContinueWatching";
 import MovieRow from "@/components/MovieRow";
 import {
   getTrendingAll,
@@ -40,6 +41,7 @@ export default async function Home() {
       <Billboard item={featured} />
 
       <main className={styles.rows}>
+        <ContinueWatching />
         <MovieRow title="Trending Now" items={trending} href="/browse/trending" />
         <MovieRow
           title="Popular Movies"
