@@ -1,0 +1,46 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 60);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(4, 4, 6, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.dialog {
+  width: min(360px, 100%);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: #121214;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.1rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.text {
+  margin: 0 0 var(--space-5);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 480px) {
+  .dialog {
+    padding: var(--space-4);
+  }
+}

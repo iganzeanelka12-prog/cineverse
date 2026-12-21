@@ -25,33 +25,51 @@ function writeAutoplay(value) {
   }
 }
 
+function nextHrefWithAutoplay(href) {
+  if (!href) return href;
+  const separator = href.includes("?") ? "&" : "?";
+  return `${href}${separator}autoplay=1`;
+}
+
 export default function UpNextOverlay({ next }) {
   const [visible, setVisible] = useState(false);
   const [autoplay, setAutoplay] = useState(() => readAutoplay());
   const [remaining, setRemaining] = useState(COUNTDOWN_SECONDS);
   const timerRef = useRef(null);
   const countdownRef = useRef(null);
+  const shownRef = useRef(false);
 
   useEffect(() => {
-    const onEnded = () => {
-      if (!next?.href) return;
+    shownRef.current = false;
+    const timer = window.setTimeout(() => setVisible(false), 0);
+    return () => window.clearTimeout(timer);
+  }, [next?.href]);
+
+  useEffect(() => {
+    const trigger = () => {
+      if (!next?.href || shownRef.current) return;
+      shownRef.current = true;
       setVisible(true);
       setRemaining(COUNTDOWN_SECONDS);
     };
 
-    window.addEventListener("cv:episode-ended", onEnded);
-    return () => window.removeEventListener("cv:episode-ended", onEnded);
+    window.addEventListener("cv:episode-ended", trigger);
+    window.addEventListener("cv:episode-near-end", trigger);
+    return () => {
+      window.removeEventListener("cv:episode-ended", trigger);
+      window.removeEventListener("cv:episode-near-end", trigger);
+    };
   }, [next?.href]);
 
   useEffect(() => {
-    if (!visible || !autoplay) return undefined;
+    if (!visible || !autoplay || !next?.href) return undefined;
 
     countdownRef.current = window.setInterval(() => {
       setRemaining((value) => {
         if (value <= 1) {
           window.clearInterval(countdownRef.current);
           countdownRef.current = null;
-          window.location.href = next.href;
+          window.location.href = nextHrefWithAutoplay(next.href);
           return 0;
         }
         return value - 1;
@@ -68,6 +86,7 @@ export default function UpNextOverlay({ next }) {
 
   const close = () => {
     setVisible(false);
+    shownRef.current = false;
     if (countdownRef.current) {
       window.clearInterval(countdownRef.current);
       countdownRef.current = null;
@@ -101,7 +120,7 @@ export default function UpNextOverlay({ next }) {
         )}
 
         <div className={styles.actions}>
-          <Link href={next.href} className={styles.play} onClick={close}>
+          <Link href={nextHrefWithAutoplay(next.href)} className={styles.play} onClick={close}>
             Play next
           </Link>
           <button type="button" className={styles.cancel} onClick={close}>

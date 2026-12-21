@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono, Bebas_Neue } from "next/font/google";
 import { WatchlistProvider } from "@/components/WatchlistProvider";
 import { ProfileProvider } from "@/components/ProfileProvider";
+import ProfileSetupGate from "@/components/ProfileSetupGate";
 import SiteFooter from "@/components/SiteFooter";
 import "./tokens.css";
 import "./globals.css";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }) {
         <WatchlistProvider>
           <ProfileProvider>
             {children}
+            <ProfileSetupGate />
             <SiteFooter />
           </ProfileProvider>
         </WatchlistProvider>

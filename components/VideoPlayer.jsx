@@ -88,6 +88,7 @@ export default function VideoPlayer({
   fallbackLabel = "Open the source",
   meta = null,
   streamType = "auto",
+  autoPlay = false,
 }) {
   const stageRef = useRef(null);
   const videoRef = useRef(null);
@@ -118,6 +119,11 @@ export default function VideoPlayer({
   const storageKey = progressKey(entry);
   const metaRef = useRef(entry);
   const lastKnownRef = useRef({ time: 0, duration: 0, ended: false });
+  const nearEndDispatchedRef = useRef(false);
+
+  /* Credits timing is not supplied by the provider, so we use a
+     configurable lead time before the end of the episode. */
+  const CREDITS_LEAD_SECONDS = 90;
 
   useEffect(() => {
     metaRef.current = entry;
@@ -163,13 +169,90 @@ export default function VideoPlayer({
 
   useEffect(() => () => clearTimeout(hideTimer.current), []);
 
+  /* Track fullscreen state across browsers, including the prefixed
+     APIs and iOS native video fullscreen. */
   useEffect(() => {
-    const onChange = () => setFullscreen(Boolean(document.fullscreenElement));
+    const sync = () => {
+      const element =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement;
 
-    document.addEventListener("fullscreenchange", onChange);
+      if (element) {
+        setFullscreen(element === stageRef.current || element === videoRef.current);
+        return;
+      }
 
-    return () => document.removeEventListener("fullscreenchange", onChange);
+      const video = videoRef.current;
+      setFullscreen(Boolean(video && video.webkitDisplayingFullscreen));
+    };
+
+    const events = [
+      "fullscreenchange",
+      "webkitfullscreenchange",
+      "mozfullscreenchange",
+      "MSFullscreenChange",
+    ];
+
+    events.forEach((event) => document.addEventListener(event, sync));
+
+    const video = videoRef.current;
+
+    if (video) {
+      video.addEventListener("webkitbeginfullscreen", sync);
+      video.addEventListener("webkitendfullscreen", sync);
+    }
+
+    sync();
+
+    return () => {
+      events.forEach((event) => document.removeEventListener(event, sync));
+
+      if (video) {
+        video.removeEventListener("webkitbeginfullscreen", sync);
+        video.removeEventListener("webkitendfullscreen", sync);
+      }
+    };
   }, []);
+
+  /* Exit fullscreen on ESC without disturbing other keyboard controls. */
+  useEffect(() => {
+    if (!fullscreen) return undefined;
+
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+
+      const tag = event.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      const stage = stageRef.current;
+      const video = videoRef.current;
+      const current =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement;
+
+      if (current === stage) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.mozCancelFullScreen) {
+          document.mozCancelFullScreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      } else if (video?.webkitDisplayingFullscreen) {
+        /* Preserve native iOS video fullscreen exit behaviour. */
+        video.webkitExitFullscreen?.();
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreen]);
 
   /* Attach the source. HLS needs hls.js in browsers that cannot play it
      natively, which is most desktop browsers. */
@@ -188,6 +271,7 @@ export default function VideoPlayer({
     setResumeAt(null);
     lastSaved.current = 0;
     lastKnownRef.current = { time: 0, duration: 0, ended: false };
+    nearEndDispatchedRef.current = false;
 
     const isHls = streamType === "hls" || /\.m3u8(\?|#|$)/i.test(src);
 
@@ -262,21 +346,54 @@ export default function VideoPlayer({
     };
   };
 
-  const toggleFullscreen = async () => {
+  const toggleFullscreen = useCallback(async () => {
     const stage = stageRef.current;
+    const video = videoRef.current;
 
     if (!stage) return;
 
+    const current =
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement;
+
     try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
+      if (current) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.mozCancelFullScreen) {
+          document.mozCancelFullScreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+
+        if (video?.webkitExitFullscreen) {
+          video.webkitExitFullscreen();
+        }
       } else if (stage.requestFullscreen) {
         await stage.requestFullscreen();
+      } else if (stage.webkitRequestFullscreen) {
+        stage.webkitRequestFullscreen();
+      } else if (stage.mozRequestFullScreen) {
+        stage.mozRequestFullScreen();
+      } else if (stage.msRequestFullscreen) {
+        stage.msRequestFullscreen();
+      } else if (video?.webkitEnterFullscreen) {
+        /* iOS Safari only supports fullscreen on the media element. */
+        video.webkitEnterFullscreen();
       }
     } catch {
-      /* the browser refused fullscreen */
+      /* The browser refused fullscreen; try the iOS media fallback. */
+      try {
+        video?.webkitEnterFullscreen?.();
+      } catch {
+        /* fullscreen is not available */
+      }
     }
-  };
+  }, []);
 
   const rememberPosition = (video, force = false) => {
     if (!storageKey) return;
@@ -332,6 +449,10 @@ export default function VideoPlayer({
         duration: total,
         ended: false,
       };
+    }
+
+    if (autoPlay) {
+      video.play().catch(() => {});
     }
   };
 
@@ -470,12 +591,13 @@ export default function VideoPlayer({
       }}
       aria-label={`${title} video player`}
     >
-      <video
+              <video
         ref={videoRef}
         className={styles.video}
         poster={poster}
         preload="metadata"
         playsInline
+        autoPlay={autoPlay}
         onClick={togglePlay}
         onPlay={() => {
           setPlaying(true);
@@ -496,6 +618,29 @@ export default function VideoPlayer({
             duration: Number.isFinite(video.duration) ? video.duration : 0,
             ended: false,
           };
+
+          /* Near the end of a TV episode, signal that credits have begun.
+             The provider does not supply credits timestamps, so this uses
+             a configurable lead time before the end. */
+          const total = Number.isFinite(video.duration) ? video.duration : 0;
+          if (
+            metaRef.current?.mediaType === "tv" &&
+            total > CREDITS_LEAD_SECONDS * 2 &&
+            video.currentTime > 30
+          ) {
+            const remaining = total - video.currentTime;
+            if (
+              remaining <= CREDITS_LEAD_SECONDS &&
+              remaining > 0 &&
+              !nearEndDispatchedRef.current
+            ) {
+              nearEndDispatchedRef.current = true;
+              window.dispatchEvent(new CustomEvent("cv:episode-near-end"));
+            }
+            if (remaining > CREDITS_LEAD_SECONDS + 10) {
+              nearEndDispatchedRef.current = false;
+            }
+          }
 
           if (video.buffered.length > 0) {
             setBuffered(video.buffered.end(video.buffered.length - 1));

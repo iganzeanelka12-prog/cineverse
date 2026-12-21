@@ -81,7 +81,8 @@ export default async function TvWatchPage({ params, searchParams }) {
     (season) => season.season_number > 0 && (season.episode_count || 0) > 0
   );
 
-  const { season: seasonParam, episode: episodeParam } = await searchParams;
+  const { season: seasonParam, episode: episodeParam, autoplay: autoplayParam } = await searchParams;
+  const autoPlayNext = autoplayParam === "1" || autoplayParam === "true";
   const requestedSeason = Number(seasonParam);
   const seasonNumber = seasons.some(
     (season) => season.season_number === requestedSeason
@@ -188,6 +189,7 @@ export default async function TvWatchPage({ params, searchParams }) {
                 src={stream.url}
                 poster={poster}
                 title={`${titleOf(show)} ${episode.name || ""}`.trim()}
+                autoPlay={autoPlayNext}
                 meta={{
                   mediaType: "tv",
                   tmdbId: show.id,
@@ -208,6 +210,7 @@ export default async function TvWatchPage({ params, searchParams }) {
                 src={stream.url}
                 streamType={stream.type}
                 poster={poster}
+                autoPlay={autoPlayNext}
                 title={`${titleOf(show)} ${episode.name || ""}`.trim()}
                 fallbackUrl={stream.fallbackUrl}
                 meta={{

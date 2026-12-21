@@ -51,8 +51,8 @@ export function ProfileProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ name, avatar, ready, setName, setAvatar }),
-    [name, avatar, ready, setName, setAvatar]
+    () => ({ name, avatar, ready, hasProfile: Boolean(storedName), setName, setAvatar }),
+    [name, avatar, ready, storedName, setName, setAvatar]
   );
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
