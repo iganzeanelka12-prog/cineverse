@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  markWatched,
   progressKey,
   readProgressEntry,
   removeProgressEntry,
@@ -115,6 +116,39 @@ export default function VideoPlayer({
   /* Without meta, an Archive film keeps its own key. */
   const entry = meta ? { ...meta, id } : { mediaType: "archive", id };
   const storageKey = progressKey(entry);
+  const metaRef = useRef(entry);
+  const lastKnownRef = useRef({ time: 0, duration: 0, ended: false });
+
+  useEffect(() => {
+    metaRef.current = entry;
+  });
+
+  /* Save the last known position when the page is hidden or the player
+     closes. This catches pauses and fast exits that the interval misses. */
+  useEffect(() => {
+    const flush = () => {
+      const savedMeta = metaRef.current;
+      const known = lastKnownRef.current;
+      if (!savedMeta || !progressKey(savedMeta)) return;
+      if (known.ended) return;
+      if (!Number.isFinite(known.time) || known.time <= 0) return;
+      if (!Number.isFinite(known.duration) || known.duration <= 0) return;
+      saveProgressEntry(savedMeta, known.time, known.duration);
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+      flush();
+    };
+  }, []);
 
   const scheduleHide = useCallback(() => {
     setControls(true);
@@ -152,6 +186,8 @@ export default function VideoPlayer({
     setDuration(0);
     setBuffered(0);
     setResumeAt(null);
+    lastSaved.current = 0;
+    lastKnownRef.current = { time: 0, duration: 0, ended: false };
 
     const isHls = streamType === "hls" || /\.m3u8(\?|#|$)/i.test(src);
 
@@ -219,6 +255,11 @@ export default function VideoPlayer({
       video.duration || 0
     );
     setCurrent(video.currentTime);
+    lastKnownRef.current = {
+      time: video.currentTime,
+      duration: Number.isFinite(video.duration) ? video.duration : 0,
+      ended: false,
+    };
   };
 
   const toggleFullscreen = async () => {
@@ -237,15 +278,23 @@ export default function VideoPlayer({
     }
   };
 
-  const rememberPosition = (video) => {
+  const rememberPosition = (video, force = false) => {
     if (!storageKey) return;
+
+    const total = Number(video.duration);
+    if (!Number.isFinite(total) || total <= 0 || video.ended) return;
 
     const now = Date.now();
 
-    if (now - lastSaved.current < 5000) return;
+    if (!force && now - lastSaved.current < 5000) return;
 
     lastSaved.current = now;
-    saveProgressEntry(entry, video.currentTime, video.duration);
+    lastKnownRef.current = {
+      time: video.currentTime,
+      duration: total,
+      ended: false,
+    };
+    saveProgressEntry(entry, video.currentTime, total);
   };
 
   /* A new source or a retry starts from a clean state. */
@@ -264,19 +313,25 @@ export default function VideoPlayer({
 
     if (!video) return;
 
-    setDuration(video.duration || 0);
+    const total = Number.isFinite(video.duration) ? video.duration : 0;
+    setDuration(total);
+    lastKnownRef.current = {
+      time: video.currentTime || 0,
+      duration: total,
+      ended: false,
+    };
 
     const saved = readProgressEntry(storageKey);
 
-    if (
-      saved &&
-      saved.position > 15 &&
-      video.duration &&
-      saved.position < video.duration - 20
-    ) {
+    if (saved && saved.position > 5 && total > 0 && saved.position < total - 20) {
       video.currentTime = saved.position;
       setCurrent(saved.position);
       setResumeAt(saved.position);
+      lastKnownRef.current = {
+        time: saved.position,
+        duration: total,
+        ended: false,
+      };
     }
   };
 
@@ -288,6 +343,11 @@ export default function VideoPlayer({
     video.currentTime = 0;
     setCurrent(0);
     setResumeAt(null);
+    lastKnownRef.current = {
+      time: 0,
+      duration: Number.isFinite(video.duration) ? video.duration : 0,
+      ended: false,
+    };
     removeProgressEntry(storageKey);
   };
 
@@ -303,6 +363,16 @@ export default function VideoPlayer({
 
     video.currentTime = time;
     setCurrent(time);
+    lastKnownRef.current = {
+      time,
+      duration: Number.isFinite(video.duration) ? video.duration : 0,
+      ended: false,
+    };
+
+    if (video.paused && storageKey) {
+      lastSaved.current = Date.now();
+      saveProgressEntry(entry, time, video.duration);
+    }
   };
 
   const onBarPointerDown = (event) => {
@@ -410,15 +480,22 @@ export default function VideoPlayer({
         onPlay={() => {
           setPlaying(true);
           setStarted(true);
+          lastKnownRef.current.ended = false;
           scheduleHide();
         }}
-        onPause={() => {
+        onPause={(event) => {
           setPlaying(false);
           setControls(true);
+          rememberPosition(event.currentTarget, true);
         }}
         onTimeUpdate={(event) => {
           const video = event.currentTarget;
           setCurrent(video.currentTime);
+          lastKnownRef.current = {
+            time: video.currentTime,
+            duration: Number.isFinite(video.duration) ? video.duration : 0,
+            ended: false,
+          };
 
           if (video.buffered.length > 0) {
             setBuffered(video.buffered.end(video.buffered.length - 1));
@@ -445,8 +522,11 @@ export default function VideoPlayer({
         onEnded={() => {
           setPlaying(false);
           setControls(true);
+          lastKnownRef.current = { time: 0, duration: 0, ended: true };
 
+          markWatched(entry);
           removeProgressEntry(storageKey);
+          window.dispatchEvent(new CustomEvent("cv:episode-ended"));
         }}
         onError={() => {
           setError(true);

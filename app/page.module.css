@@ -1,19 +1,25 @@
 .page {
+  position: relative;
   min-height: 100vh;
-  background: #141414;
-  color: #fff;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
-.rows {
+.content {
   position: relative;
-  z-index: 2;
-  margin-top: -90px;
-  padding-bottom: 70px;
+  z-index: var(--z-raised);
+  padding-bottom: var(--space-11);
+  background: var(--color-bg);
 }
 
 @media (max-width: 900px) {
-  .rows {
-    margin-top: -40px;
-    padding-bottom: 48px;
+  .content {
+    padding-bottom: var(--space-9);
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding-bottom: var(--space-8);
   }
 }

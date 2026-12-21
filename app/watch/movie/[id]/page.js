@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/navbar";
 import EmbedPlayer from "@/components/EmbedPlayer";
 import VideoPlayer from "@/components/VideoPlayer";
+import ViewTracker from "@/components/ViewTracker";
 import {
   backdropUrl,
   findTrailer,
@@ -81,6 +82,17 @@ export default async function MovieWatchPage({ params }) {
   return (
     <div className={styles.page}>
       <Navbar />
+      <ViewTracker
+        item={{
+          id: movie.id,
+          mediaType: "movie",
+          title,
+          posterPath: movie.poster_path,
+          releaseDate: movie.release_date,
+          voteAverage: movie.vote_average,
+          genreIds: (movie.genres || []).map((genre) => genre.id),
+        }}
+      />
 
       <main className={styles.main}>
         <Link className={styles.back} href={`/title/movie/${movie.id}`}>
@@ -115,7 +127,7 @@ export default async function MovieWatchPage({ params }) {
               <p className={styles.noticeTitle}>This film is not ready to play</p>
               <p className={styles.noticeText}>
                 {status.configured
-                  ? `${status.name} did not return a stream for this film. Check Where to Watch for a legal option.`
+                  ? `${status.name} did not return a stream for this film. Try again later.`
                   : "CineVerse plays a film only when a licensed provider or a free copy with cleared rights is available. This title has neither right now."}
               </p>
               <div className={styles.noticeActions}>
@@ -123,7 +135,7 @@ export default async function MovieWatchPage({ params }) {
                   className={styles.primary}
                   href={`/title/movie/${movie.id}`}
                 >
-                  Where to watch
+                  View details
                 </Link>
                 {trailer && (
                   <Link

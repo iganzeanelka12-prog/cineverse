@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  markWatched,
   progressKey,
   removeProgressEntry,
   saveProgressEntry,
@@ -98,7 +99,9 @@ export default function EmbedPlayer({
       if (!update) return;
 
       if (update.ended) {
+        markWatched(meta);
         removeProgressEntry(key);
+        window.dispatchEvent(new CustomEvent("cv:episode-ended"));
         return;
       }
 
@@ -139,24 +142,16 @@ export default function EmbedPlayer({
         title={`${title} player`}
         allow="autoplay; fullscreen; encrypted-media; picture-in-picture; web-share"
         allowFullScreen
-        loading="lazy"
         referrerPolicy="origin-when-cross-origin"
         onLoad={() => setFrame({ key: sourceKey, loaded: true, failed: false })}
       />
-
-      {!loaded && !failed && (
-        <div className={styles.loading} role="status">
-          <span className={styles.spinner} aria-hidden="true" />
-          <p className={styles.loadingText}>Loading player…</p>
-        </div>
-      )}
 
       {failed && (
         <div className={styles.error}>
           <p className={styles.errorTitle}>The player did not load</p>
           <p className={styles.errorText}>
             The provider may be busy, offline or blocked in your country. Try
-            again, or check Where to Watch on the details page.
+            again in a moment.
           </p>
           <button type="button" className={styles.retry} onClick={retry}>
             Try again

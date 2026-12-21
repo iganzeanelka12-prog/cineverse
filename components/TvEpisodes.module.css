@@ -1,0 +1,570 @@
+.section {
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.7rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+}
+
+.count {
+  margin: 0;
+  padding-bottom: 4px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Season selector ---------- */
+
+.seasons {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  margin: 0 calc(-1 * var(--space-1));
+  padding: 4px var(--space-1) 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--space-1);
+  -webkit-overflow-scrolling: touch;
+}
+
+.seasons::-webkit-scrollbar {
+  display: none;
+}
+
+.seasonTab {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 126px;
+  padding: 10px 16px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.seasonTab:hover {
+  background: var(--color-surface-2);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  transform: translateY(-1px);
+}
+
+.seasonTab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.seasonName {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.seasonCount {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.seasonTabActive,
+.seasonTabActive:hover {
+  background: var(--color-accent);
+  border-color: transparent;
+  color: var(--color-on-accent);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  transform: none;
+}
+
+.seasonTabActive .seasonCount,
+.seasonTabActive:hover .seasonCount {
+  color: rgba(10, 10, 11, 0.62);
+}
+
+/* ---------- Episode list ---------- */
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  animation: listIn 380ms var(--ease-out) both;
+}
+
+@keyframes listIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  display: grid;
+  grid-template-columns: clamp(190px, 21vw, 264px) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 26px);
+  align-items: stretch;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.032);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.card:hover,
+.card:focus-visible {
+  background: var(--color-surface-2);
+  border-color: var(--color-border-strong);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+  transform: translateY(-2px);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.cardContinue {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.cardWatched {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.stillWrap {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: calc(var(--radius-xl) - 7px);
+  background: var(--color-surface-2);
+}
+
+.still {
+  object-fit: cover;
+  transition: transform var(--duration-slower) var(--ease-out);
+}
+
+.card:hover .still,
+.card:focus-visible .still {
+  transform: scale(1.045);
+}
+
+.cardWatched .still {
+  opacity: 0.72;
+  transition: opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-slower) var(--ease-out);
+}
+
+.cardWatched:hover .still,
+.cardWatched:focus-visible .still {
+  opacity: 1;
+}
+
+.stillFallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  background: linear-gradient(150deg, var(--color-surface-3), var(--color-bg-elevated));
+}
+
+.stillShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 5, 6, 0.08) 30%, rgba(5, 5, 6, 0.62) 100%);
+  opacity: 0.55;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.card:hover .stillShade,
+.card:focus-visible .stillShade {
+  opacity: 0.9;
+}
+
+.playCircle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding-left: 3px;
+  border-radius: var(--radius-circle);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--color-on-accent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translate(-50%, -46%) scale(0.92);
+  transition: opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.card:hover .playCircle,
+.card:focus-visible .playCircle {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.progressTrack {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px clamp(8px, 1.4vw, 16px) 8px 0;
+}
+
+.cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 22px;
+}
+
+.episodeTag {
+  font-size: 0.7rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.66rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badgeProgress {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.badgeWatched {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.episodeName {
+  margin-top: 7px;
+  font-size: clamp(1.02rem, 1.4vw, 1.22rem);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+  color: var(--color-text);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.cardWatched .episodeName {
+  color: var(--color-text-secondary);
+}
+
+.cardWatched:hover .episodeName,
+.cardWatched:focus-visible .episodeName {
+  color: var(--color-text);
+}
+
+.episodeMeta {
+  margin-top: 3px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.overview {
+  display: -webkit-box;
+  margin-top: 9px;
+  overflow: hidden;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--color-text-secondary);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.action svg {
+  color: var(--color-text-secondary);
+}
+
+.cardWatched .action {
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Loading and messages ---------- */
+
+.skeleton {
+  display: grid;
+  grid-template-columns: clamp(190px, 21vw, 264px) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 26px);
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.skeletonStill,
+.skeletonLine {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.045) 30%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.045) 70%
+  );
+  background-size: 220% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+
+.skeletonStill {
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--radius-xl) - 7px);
+}
+
+.skeletonBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px 10px 0;
+}
+
+.skeletonLine {
+  display: block;
+  width: 34%;
+  height: 11px;
+  border-radius: var(--radius-pill);
+}
+
+.skeletonWide {
+  width: 62%;
+  height: 18px;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+.message {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding: clamp(28px, 5vw, 46px) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.025);
+  text-align: center;
+}
+
+.messageTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.messageText {
+  max-width: 48ch;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.retry {
+  margin-top: 8px;
+  padding: 9px 22px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.retry:hover {
+  background: var(--color-accent-hover);
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .seasons {
+    margin-inline: calc(-1 * var(--container-gutter));
+    padding-inline: var(--container-gutter);
+    scroll-padding-inline: var(--container-gutter);
+  }
+}
+
+@media (max-width: 700px) {
+  .card,
+  .skeleton {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 8px 8px 14px;
+    border-radius: var(--radius-lg);
+  }
+
+  .stillWrap,
+  .skeletonStill {
+    border-radius: calc(var(--radius-lg) - 3px);
+  }
+
+  .body {
+    padding: 4px 8px 0;
+  }
+
+  .playCircle {
+    opacity: 1;
+    width: 40px;
+    height: 40px;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .actionRow {
+    padding-top: 12px;
+  }
+
+  .overview {
+    -webkit-line-clamp: 3;
+  }
+
+  .skeletonBody {
+    padding: 6px 8px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonTab,
+  .card,
+  .still,
+  .stillShade,
+  .playCircle,
+  .retry {
+    transition: none;
+  }
+
+  .seasonTab:hover,
+  .card:hover,
+  .card:focus-visible,
+  .card:hover .still,
+  .card:focus-visible .still {
+    transform: none;
+  }
+
+  .list,
+  .skeletonStill,
+  .skeletonLine {
+    animation: none;
+  }
+}

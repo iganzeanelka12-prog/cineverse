@@ -1,27 +1,67 @@
-.card {
+.shell {
   position: relative;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.posterView {
+  width: var(--card-w);
+  transition: opacity 140ms var(--ease-standard);
+}
+
+.shellExpanded .posterView {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card {
   display: block;
-  flex: 0 0 clamp(150px, 15.5vw, 250px);
-  aspect-ratio: 2 / 3;
-  border-radius: 4px;
-  overflow: hidden;
-  background: #2a2a2a;
-  color: #fff;
+  width: 100%;
+  color: var(--color-text);
   text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  border-radius: var(--radius-md);
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
 }
 
 .card:hover,
 .card:focus-visible {
-  transform: scale(1.05);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75);
-  z-index: 2;
-  outline: none;
+  transform: translateY(-6px);
+}
+
+.posterWrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-slow) var(--ease-standard);
+}
+
+.card:hover .posterWrap,
+.card:focus-visible .posterWrap {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-lg);
 }
 
 .poster {
   object-fit: cover;
+  object-position: center;
+  transition: transform var(--duration-slower) var(--ease-out);
+}
+
+.card:hover .poster,
+.card:focus-visible .poster {
+  transform: scale(1.04);
 }
 
 .fallback {
@@ -30,52 +70,536 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: var(--space-4);
   text-align: center;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #d0d0d0;
-  background: linear-gradient(160deg, #2a2a2a, #171717);
-}
-
-.label {
-  position: absolute;
-  inset: auto 0 0 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 46px 12px 12px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.92));
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.card:hover .label,
-.card:focus-visible .label {
-  opacity: 1;
-}
-
-.name {
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.25;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  background: linear-gradient(160deg, var(--color-surface-3), var(--color-bg-elevated));
 }
 
 .rating {
-  flex: none;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #46d369;
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px var(--space-2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-pill);
+  background: rgba(10, 10, 11, 0.76);
+  color: var(--color-text);
+  font-size: 0.72rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--duration-base) var(--ease-standard);
+}
+
+.card:hover .rating,
+.card:focus-visible .rating {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.star {
+  font-size: 0.68rem;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+/* ---------- Compact rail card (hero carousel) ---------- */
+
+.shellCompact {
+  opacity: 0.9;
+  transition: opacity 360ms var(--ease-standard);
+}
+
+.shellCompact:hover,
+.shellCompact:focus-within,
+.shellCompact.shellActive {
+  opacity: 1;
+}
+
+.shellCompact .card {
+  border-radius: clamp(10px, 1vw, 16px);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shellCompact .cardActive {
+  transform: translateY(-6px);
+}
+
+.shellCompact .card:hover,
+.shellCompact .card:focus-visible {
+  transform: translateY(-10px) scale(1.025);
+}
+
+.shellCompact .posterWrap {
+  border-radius: clamp(10px, 1vw, 16px);
+  transition: border-color 360ms var(--ease-standard),
+    box-shadow 420ms var(--ease-standard);
+}
+
+.shellCompact .posterWrapActive {
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 30px 58px rgba(0, 0, 0, 0.7),
+    0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.shellCompact .card:hover .posterWrap,
+.shellCompact .card:focus-visible .posterWrap {
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 34px 64px rgba(0, 0, 0, 0.74),
+    0 10px 22px rgba(0, 0, 0, 0.5);
+}
+
+.captionShade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 5, 6, 0) 46%,
+    rgba(5, 5, 6, 0.9) 100%
+  );
+  opacity: 0;
+  transition: opacity 360ms var(--ease-standard);
+}
+
+.caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 11px;
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  color: #ffffff;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 360ms var(--ease-standard),
+    transform 360ms var(--ease-out);
+}
+
+.shellActive .captionShade,
+.shellCompact:hover .captionShade,
+.shellCompact:focus-within .captionShade {
+  opacity: 1;
+}
+
+.shellActive .caption,
+.shellCompact:hover .caption,
+.shellCompact:focus-within .caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- In-row expanded card ---------- */
+
+.expandedView {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: #121214;
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.62),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  animation: cardReveal 320ms var(--ease-out) 80ms both;
+}
+
+.expandedViewClosing {
+  pointer-events: none;
+  animation: cardCollapse 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardCollapse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.videoArea {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  animation: fadeIn var(--duration-slow) var(--ease-standard) both;
+}
+
+.artwork {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-2);
+}
+
+.artworkImg {
+  object-fit: cover;
+  object-position: center 24%;
+  animation: posterPan 7s var(--ease-out) both;
+}
+
+@keyframes posterPan {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
+
+.artworkFallback {
+  padding: var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.soundPrompt {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-pill);
+  background: rgba(14, 14, 16, 0.86);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transform: translateX(-50%);
+  transition: background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+}
+
+.soundPrompt:hover {
+  background: rgba(40, 40, 44, 0.94);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.soundPrompt:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-circle);
+  background: rgba(10, 10, 11, 0.72);
+  color: var(--color-text);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  opacity: 0.86;
+  transition: opacity var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+
+.close:hover,
+.close:focus-visible {
+  opacity: 1;
+  background: rgba(48, 48, 53, 0.92);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.panelBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 10px;
+  background: #121214;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard);
+}
+
+.control:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--color-text);
+}
+
+.control:active {
+  transform: scale(0.94);
+}
+
+.control:focus-visible,
+.watchBtn:focus-visible,
+.panelTitle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.panelTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.panelTitle:hover {
+  color: var(--color-text);
+}
+
+.watchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard);
+}
+
+.watchBtn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: var(--color-text);
+}
+
+.watchBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.watchSaved {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: transparent;
+  color: #000;
+}
+
+.watchSaved:hover {
+  background: #fff;
+  border-color: transparent;
+  color: #000;
+}
+
+/* ---------- Text on the card ---------- */
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) 2px 0;
+}
+
+.name {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (hover: none) {
+  .shellCompact .card:hover,
+  .shellCompact .card:focus-visible {
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 600px) {
+  .info {
+    padding-top: var(--space-2);
+  }
+
+  .name {
+    font-size: 0.8rem;
+  }
+
+  .meta {
+    font-size: 0.7rem;
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    transform: none;
+  }
+
+  .panelBar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .panelTitle {
+    font-size: 0.78rem;
+  }
+
+  .watchBtn {
+    padding: 6px 8px;
+    font-size: 0.68rem;
+  }
+
+  .shellCompact .cardActive,
+  .shellCompact .card:hover,
+  .shellCompact .card:focus-visible {
+    transform: translateY(-4px);
+  }
+
+  .caption {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    font-size: 0.7rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .posterView,
   .card,
-  .label {
+  .posterWrap,
+  .poster,
+  .rating,
+  .close,
+  .control,
+  .panelTitle,
+  .watchBtn,
+  .soundPrompt,
+  .shellCompact,
+  .captionShade,
+  .caption {
     transition: none;
+  }
+
+  .control:active {
+    transform: none;
+  }
+
+  .card:hover,
+  .card:focus-visible,
+  .shellCompact .cardActive,
+  .shellCompact .card:hover,
+  .shellCompact .card:focus-visible {
+    transform: none;
+  }
+
+  .caption {
+    transform: none;
+  }
+
+  .poster,
+  .card:hover .poster,
+  .card:focus-visible .poster {
+    transform: none;
+  }
+
+  .expandedView,
+  .video,
+  .artworkImg {
+    animation: none;
+  }
+
+  .expandedViewClosing {
+    animation: none;
+    opacity: 0;
   }
 }

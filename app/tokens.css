@@ -1,0 +1,162 @@
+/* ------------------------------------------------------------------ */
+/* CineVerse design tokens                                            */
+/*                                                                    */
+/* The single source for color, type, space, radius, shadow, motion   */
+/* and layering. Components adopt these values over time:             */
+/*   color: var(--color-text);                                        */
+/*                                                                    */
+/* Breakpoints: CSS custom properties do not work inside @media, so   */
+/* use these literal widths and keep to this scale:                   */
+/*   xs  480px   small phones                                         */
+/*   sm  600px   large phones                                         */
+/*   md  768px   tablets                                              */
+/*   lg  900px   small tablets, landscape phones                      */
+/*   xl  1024px  small laptops                                        */
+/*   2xl 1280px  laptops and desktop                                  */
+/* ------------------------------------------------------------------ */
+
+:root {
+  /* ---------------- Color: base surfaces ---------------- */
+  --color-bg: #0a0a0b;
+  --color-bg-elevated: #101012;
+  --color-surface: #151517;
+  --color-surface-2: #1c1c1f;
+  --color-surface-3: #27272b;
+  --color-surface-hover: #212125;
+  --color-overlay: rgba(0, 0, 0, 0.72);
+
+  /* ---------------- Color: borders ---------------- */
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --color-border-accent: rgba(255, 255, 255, 0.32);
+
+  /* ---------------- Color: text ---------------- */
+  --color-text: #ffffff;
+  --color-text-secondary: #b3b3b8;
+  --color-text-muted: #7d7d84;
+  --color-text-inverse: #0a0a0b;
+
+  /* ---------------- Color: accent (platinum) ---------------- */
+  --color-accent: #ecece9;
+  --color-accent-hover: #ffffff;
+  --color-accent-pressed: #d6d6d2;
+  --color-accent-secondary: #9aa0a8;
+  --color-accent-soft: rgba(255, 255, 255, 0.1);
+  --color-accent-ring: rgba(255, 255, 255, 0.4);
+  --color-on-accent: #0a0a0b;
+
+  /* ---------------- Color: controls (arrows, icon buttons) ---------------- */
+  --color-control: rgba(28, 28, 31, 0.92);
+  --color-control-hover: rgba(52, 52, 57, 0.96);
+  --color-control-border: rgba(255, 255, 255, 0.16);
+  --color-control-border-hover: rgba(255, 255, 255, 0.36);
+  --color-control-text: #f2f2f0;
+
+  /* ---------------- Color: status ---------------- */
+  --color-success: #3dd68c;
+  --color-success-soft: rgba(61, 214, 140, 0.14);
+  --color-warning: #ffb020;
+  --color-warning-soft: rgba(255, 176, 32, 0.14);
+  --color-danger: #ff4d4f;
+  --color-danger-soft: rgba(255, 77, 79, 0.14);
+
+  /* ---------------- Typography ---------------- */
+  --font-sans: var(--font-geist-sans), "Helvetica Neue", Helvetica, Arial,
+    sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+  --font-display: var(--font-bebas), Impact, "Arial Narrow", sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+  --text-5xl: 3.25rem;
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  --weight-black: 900;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.06em;
+  --tracking-wider: 0.12em;
+
+  /* ---------------- Spacing (4px base) ---------------- */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --space-9: 3rem;
+  --space-10: 4rem;
+  --space-11: 5rem;
+  --space-12: 6rem;
+
+  /* ---------------- Layout ---------------- */
+  --container-max: 1440px;
+  --container-gutter: clamp(1rem, 3vw, 2.5rem);
+  --nav-height: 68px;
+  --nav-height-sm: 56px;
+
+  /* ---------------- Border radii ---------------- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+
+  /* ---------------- Shadows ---------------- */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 28px 72px rgba(0, 0, 0, 0.65);
+  --shadow-accent: 0 8px 22px rgba(0, 0, 0, 0.45);
+  --shadow-focus: 0 0 0 3px var(--color-accent-ring);
+
+  /* ---------------- Motion ---------------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-slower: 450ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  --transition-colors: color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+  --transition-transform: transform var(--duration-base) var(--ease-out);
+  --transition-shadow: box-shadow var(--duration-base) var(--ease-standard);
+  --transition-opacity: opacity var(--duration-base) var(--ease-standard);
+
+  /* ---------------- Z-index ---------------- */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-max: 999;
+}

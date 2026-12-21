@@ -1,7 +1,10 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Bebas_Neue } from "next/font/google";
 import { WatchlistProvider } from "@/components/WatchlistProvider";
+import { ProfileProvider } from "@/components/ProfileProvider";
 import SiteFooter from "@/components/SiteFooter";
+import "./tokens.css";
 import "./globals.css";
+import "./ui.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,6 +16,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const bebasNeue = Bebas_Neue({
+  variable: "--font-bebas",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+
 export const metadata = {
   title: "CineVerse — Discover movies & shows",
   description:
@@ -20,17 +30,22 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#141414",
+  themeColor: "#0A0A0B",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${bebasNeue.variable}`}
+    >
       <body>
         <WatchlistProvider>
-          {children}
-          <SiteFooter />
+          <ProfileProvider>
+            {children}
+            <SiteFooter />
+          </ProfileProvider>
         </WatchlistProvider>
       </body>
     </html>

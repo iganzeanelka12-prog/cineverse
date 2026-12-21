@@ -7,9 +7,14 @@ export const metadata = {
 };
 
 export default async function SearchPage({ searchParams }) {
-  const { q, page } = await searchParams;
+  const { q, page, type, genre, year } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
   const currentPage = Math.max(1, Number(page) || 1);
+  const initialFilters = {
+    type: typeof type === "string" ? type : "all",
+    genre: typeof genre === "string" ? genre : "",
+    year: typeof year === "string" ? year : "",
+  };
 
   return (
     <div className={styles.page}>
@@ -22,7 +27,7 @@ export default async function SearchPage({ searchParams }) {
         </h1>
       </header>
 
-      <SearchResults query={query} page={currentPage} />
+      <SearchResults query={query} page={currentPage} initialFilters={initialFilters} />
     </div>
   );
 }

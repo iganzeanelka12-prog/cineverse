@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/navbar";
 import VideoPlayer from "@/components/VideoPlayer";
-import Subtitles from "@/components/Subtitles";
+import ViewTracker from "@/components/ViewTracker";
 import { getArchiveItem } from "@/lib/archive";
 import { findMovieMatch, ratingLabel } from "@/lib/tmdb";
 import styles from "./watch.module.css";
@@ -34,6 +34,19 @@ export default async function WatchPage({ params }) {
   return (
     <div className={styles.page}>
       <Navbar />
+      {match && (
+        <ViewTracker
+          item={{
+            id: match.id,
+            mediaType: "movie",
+            title: match.title,
+            posterPath: match.poster_path,
+            releaseDate: match.release_date,
+            voteAverage: match.vote_average,
+            genreIds: match.genre_ids || [],
+          }}
+        />
+      )}
 
       <main className={styles.main}>
         <div className={styles.playerWrap}>
@@ -106,15 +119,6 @@ export default async function WatchPage({ params }) {
               </div>
             </aside>
           )}
-
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Subtitles</h2>
-            <Subtitles
-              tmdbId={match?.id}
-              mediaType="movie"
-              query={item.title}
-            />
-          </section>
 
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>About this film</h2>

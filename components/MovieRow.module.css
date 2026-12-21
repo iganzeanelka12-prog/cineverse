@@ -1,22 +1,68 @@
 .row {
-  margin-top: 26px;
+  --card-w: clamp(150px, 14.5vw, 200px);
+  --expanded-w: clamp(360px, 34vw, 480px);
+  --row-gap: var(--space-4);
+  --card-motion: 560ms;
+  --card-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  margin-top: var(--space-8);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--container-gutter);
+  margin-bottom: var(--space-4);
 }
 
 .heading {
-  margin: 0 0 12px;
-  padding: 0 3%;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #e5e5e5;
+  margin: 0;
+  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
 }
 
 .heading a {
   color: inherit;
   text-decoration: none;
+  transition: color var(--duration-base) var(--ease-standard);
 }
 
 .heading a:hover {
-  color: #fff;
+  color: var(--color-accent);
+}
+
+.heading a:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.more span {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.more:hover {
+  color: var(--color-accent);
+}
+
+.more:hover span {
+  transform: translateX(3px);
 }
 
 .wrap {
@@ -25,65 +71,271 @@
 
 .track {
   display: flex;
-  gap: 8px;
+  gap: var(--row-gap);
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
-  padding: 8px 3% 22px;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  overflow-anchor: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  /* Top room for the card hover lift, bottom room for the shadow. */
+  padding: 14px var(--container-gutter) 20px;
+  scroll-padding-inline: var(--container-gutter);
 }
 
 .track::-webkit-scrollbar {
   display: none;
 }
 
-.arrow {
+.trackExpanded,
+.track[data-cv-auto-scroll="1"] {
+  scroll-snap-type: none;
+}
+
+.item {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--card-w);
+  min-width: 0;
+  scroll-snap-align: start;
+  transition: width var(--card-motion) var(--card-ease);
+}
+
+.item:hover,
+.item:focus-within {
+  z-index: 2;
+}
+
+.itemExpanded {
+  width: var(--expanded-w);
+  z-index: 4;
+  scroll-snap-align: none;
+}
+
+.removeBtn {
   position: absolute;
   top: 8px;
-  bottom: 22px;
-  z-index: 3;
+  right: 8px;
+  z-index: 6;
   display: grid;
   place-items: center;
-  width: 3.5%;
-  min-width: 40px;
-  border: 0;
-  background: rgba(20, 20, 20, 0.65);
-  color: #fff;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-circle);
+  background: rgba(10, 10, 11, 0.78);
+  color: var(--color-text);
+  font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
+  backdrop-filter: blur(8px);
   opacity: 0;
-  transition: opacity 0.2s, background 0.2s;
+  transition: opacity var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+
+.item:hover .removeBtn,
+.item:focus-within .removeBtn {
+  opacity: 1;
+}
+
+.removeBtn:hover {
+  background: rgba(255, 77, 79, 0.85);
+  border-color: rgba(255, 77, 79, 0.9);
+}
+
+.removeBtn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.arrow {
+  position: absolute;
+  /* Center on the poster area: poster height is 1.5x the card width. */
+  top: calc(var(--card-w) * 0.75 + var(--space-1));
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-control-border);
+  border-radius: 12px;
+  background: var(--color-control);
+  color: var(--color-control-text);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  opacity: 0.82;
+  transform: translateY(-50%);
+  transition: opacity var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .wrap:hover .arrow,
-.arrow:focus-visible {
+.wrap:focus-within .arrow {
   opacity: 1;
 }
 
 .arrow:hover {
-  background: rgba(20, 20, 20, 0.9);
+  background: var(--color-control-hover);
+  border-color: var(--color-control-border-hover);
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-50%) scale(1.04);
+}
+
+.arrow:active {
+  background: var(--color-surface-3);
+  transform: translateY(-50%) scale(0.95);
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  opacity: 1;
+}
+
+.wrap .arrow:disabled {
+  opacity: 0.26;
+  cursor: default;
+  pointer-events: none;
+}
+
+.wrap .arrow:disabled:hover {
+  background: var(--color-control);
+  border-color: var(--color-control-border);
+  color: var(--color-control-text);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-50%);
 }
 
 .left {
-  left: 0;
-  border-radius: 0 4px 4px 0;
+  left: calc(var(--container-gutter) - 16px);
 }
 
 .right {
-  right: 0;
-  border-radius: 4px 0 0 4px;
+  right: calc(var(--container-gutter) - 16px);
 }
 
-@media (max-width: 900px) {
+@media (hover: none) {
   .arrow {
     display: none;
   }
 
+  .row {
+    --expanded-w: min(340px, calc(100vw - 32px));
+  }
+
+  /* Touch devices have no hover, so keep the remove button visible and
+     tappable instead of hiding it until a hover that never happens. */
+  .removeBtn {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .row {
+    --card-w: clamp(140px, 22vw, 180px);
+    margin-top: var(--space-7);
+  }
+
+  .arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .row {
+    --card-w: clamp(128px, 38vw, 156px);
+    --expanded-w: min(340px, calc(100vw - 32px));
+    --row-gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .head {
+    margin-bottom: var(--space-3);
+  }
+
   .heading {
-    font-size: 1.15rem;
+    font-size: var(--text-lg);
   }
 
   .track {
-    padding-bottom: 16px;
+    padding-top: 12px;
+    padding-bottom: 14px;
   }
+}
+
+/* ---------- Hero rail variant (Billboard) ---------- */
+
+.row.rowRail {
+  --card-w: var(--rail-w, clamp(136px, 12.4vw, 184px));
+  --row-gap: var(--rail-gap, clamp(10px, 1.2vw, 20px));
+  margin-top: 0;
+}
+
+/* Extra bottom room so the expanded preview is never clipped. */
+.row.rowRail .track {
+  padding: var(--rail-lift, 18px) var(--container-gutter)
+    max(
+      calc(var(--rail-lift, 18px) + 8px),
+      calc(var(--expanded-w) * 0.5625 + 48px - var(--card-w) * 1.5 + 10px)
+    );
+  scroll-padding-inline: var(--container-gutter);
+}
+
+.row.rowRail .arrow {
+  top: calc(var(--rail-lift, 18px) + var(--card-w) * 0.75);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-circle);
+  background: rgba(16, 16, 18, 0.74);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+}
+
+.row.rowRail .wrap:hover .arrow,
+.row.rowRail .wrap:focus-within .arrow {
+  opacity: 0.92;
+}
+
+.row.rowRail .arrow:hover {
+  opacity: 1;
+  background: rgba(40, 40, 44, 0.9);
+  border-color: rgba(255, 255, 255, 0.34);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.row.rowRail .arrow:focus-visible {
+  opacity: 1;
+}
+
+.row.rowRail .wrap .arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(16, 16, 18, 0.74);
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-50%);
+}
+
+.row.rowRail .left {
+  left: clamp(4px, calc(var(--container-gutter) - 44px), 18px);
+}
+
+.row.rowRail .right {
+  right: clamp(4px, calc(var(--container-gutter) - 44px), 18px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -91,4 +343,19 @@
     scroll-behavior: auto;
   }
 
+  .arrow,
+  .more span,
+  .item {
+    transition: none;
+  }
+
+  .arrow:hover,
+  .arrow:active {
+    transform: translateY(-50%);
+  }
+
+  .item:hover,
+  .item:focus-within {
+    position: relative;
+  }
 }

@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/navbar";
 import EmbedPlayer from "@/components/EmbedPlayer";
 import VideoPlayer from "@/components/VideoPlayer";
+import UpNextOverlay from "@/components/UpNextOverlay";
 import SeasonSelect from "@/components/SeasonSelect";
+import ViewTracker from "@/components/ViewTracker";
 import { imageUrl, posterUrl, ratingLabel, titleOf, yearOf } from "@/lib/media";
 import { getTitleDetails, getTvSeason } from "@/lib/tmdb";
 import { getEpisodeStream, getPlaybackStatus } from "@/lib/streaming";
@@ -120,10 +122,36 @@ export default async function TvWatchPage({ params, searchParams }) {
     ? neighbour(seasons, seasonNumber, episode.episode_number, 1)
     : null;
 
+  // Resolve the next episode's title, still and runtime so the Up Next
+  // section and overlay can show it without an extra client fetch.
+  let nextEpisode = null;
+  if (next) {
+    try {
+      const nextSeasonData =
+        next.season === seasonNumber
+          ? { episodes }
+          : await getTvSeason(show.id, next.season);
+      nextEpisode =
+        (nextSeasonData?.episodes || []).find(
+          (item) => item.episode_number === next.episode
+        ) || null;
+    } catch {
+      nextEpisode = null;
+    }
+  }
+
   const poster = posterUrl(show.poster_path);
   const still = episode?.still_path
     ? imageUrl(episode.still_path, "w300")
     : poster;
+
+  const nextStill = nextEpisode?.still_path
+    ? imageUrl(nextEpisode.still_path, "w300")
+    : poster;
+  const nextTitle = nextEpisode?.name || "Next episode";
+  const nextHref = next
+    ? episodeHref(show.id, next.season, next.episode)
+    : null;
 
   const meta = [
     yearOf(show),
@@ -136,6 +164,17 @@ export default async function TvWatchPage({ params, searchParams }) {
   return (
     <div className={styles.page}>
       <Navbar />
+      <ViewTracker
+        item={{
+          id: show.id,
+          mediaType: "tv",
+          title: titleOf(show),
+          posterPath: show.poster_path,
+          releaseDate: show.first_air_date,
+          voteAverage: show.vote_average,
+          genreIds: (show.genres || []).map((genre) => genre.id),
+        }}
+      />
 
       <main className={styles.main}>
         <Link className={styles.back} href={`/title/tv/${show.id}`}>
@@ -198,7 +237,7 @@ export default async function TvWatchPage({ params, searchParams }) {
               <p className={styles.noticeText}>
                 {episode
                   ? status.configured
-                    ? `${status.name} did not return a stream for this episode. Check Where to Watch on the details page.`
+                    ? `${status.name} did not return a stream for this episode. Try again later.`
                     : "CineVerse plays episodes only from a licensed provider. No provider is connected yet, so this episode has no stream."
                   : "TMDB has no episode data for this show right now. Please try again later."}
               </p>
@@ -207,7 +246,7 @@ export default async function TvWatchPage({ params, searchParams }) {
                   className={styles.primary}
                   href={`/title/tv/${show.id}`}
                 >
-                  Where to watch
+                  View details
                 </Link>
               </div>
             </div>
@@ -240,6 +279,33 @@ export default async function TvWatchPage({ params, searchParams }) {
           <p className={styles.overview}>
             {episode?.overview || show.overview}
           </p>
+        )}
+
+        {next && nextHref && (
+          <section className={styles.upNext} aria-label="Up next">
+            <h2 className={styles.upNextTitle}>Up next</h2>
+            <Link className={styles.upNextCard} href={nextHref}>
+              <span className={styles.upNextThumb}>
+                {nextStill ? (
+                  <img src={nextStill} alt="" />
+                ) : (
+                  <span className={styles.upNextFallback}>
+                    S{next.season} E{next.episode}
+                  </span>
+                )}
+              </span>
+              <span className={styles.upNextBody}>
+                <span className={styles.upNextTag}>
+                  S{next.season} · E{next.episode}
+                </span>
+                <span className={styles.upNextName}>{nextTitle}</span>
+                {nextEpisode?.runtime > 0 && (
+                  <span className={styles.upNextMeta}>{nextEpisode.runtime} min</span>
+                )}
+              </span>
+              <span className={styles.upNextAction}>Continue →</span>
+            </Link>
+          </section>
         )}
 
         {episode && (
@@ -292,6 +358,10 @@ export default async function TvWatchPage({ params, searchParams }) {
           <ul className={styles.episodeList}>
             {episodes.map((item) => {
               const active = item.episode_number === episode?.episode_number;
+              const upcoming =
+                !active &&
+                episode &&
+                item.episode_number > episode.episode_number;
 
               return (
                 <li key={item.id || item.episode_number}>
@@ -316,6 +386,10 @@ export default async function TvWatchPage({ params, searchParams }) {
 
                       {active && (
                         <span className={styles.playingBadge}>Playing</span>
+                      )}
+
+                      {upcoming && (
+                        <span className={styles.upcomingBadge}>Up next</span>
                       )}
                     </span>
 
@@ -347,6 +421,19 @@ export default async function TvWatchPage({ params, searchParams }) {
           </p>
         )}
       </main>
+
+      <UpNextOverlay
+        next={
+          next && nextHref
+            ? {
+                href: nextHref,
+                title: nextTitle,
+                still: nextStill,
+                label: `Season ${next.season}, Episode ${next.episode}`,
+              }
+            : null
+        }
+      />
     </div>
   );
 }

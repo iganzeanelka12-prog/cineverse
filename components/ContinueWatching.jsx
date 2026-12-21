@@ -9,10 +9,11 @@ import {
   removeProgressEntry,
   subscribeToProgress,
 } from "@/lib/progress";
+import { useProfile } from "./ProfileProvider";
 import styles from "./ContinueWatching.module.css";
 
 const PlayIcon = () => (
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M6 4.5v15l13-7.5z" />
   </svg>
 );
@@ -27,12 +28,13 @@ function label(entry) {
     return `S${entry.season || 1} E${entry.episode || 1} · ${left}`;
   }
 
-  if (entry.mediaType === "archive") return `Free film · ${left}`;
+  if (entry.mediaType === "archive") return `Archive film · ${left}`;
 
   return `Movie · ${left}`;
 }
 
 export default function ContinueWatching() {
+  const { name } = useProfile();
   const items = useSyncExternalStore(
     subscribeToProgress,
     progressSnapshot,
@@ -41,9 +43,20 @@ export default function ContinueWatching() {
 
   if (items.length === 0) return null;
 
+  const heading = `Continue Watching for ${name}`;
+
   return (
-    <section className={styles.row} aria-label="Continue Watching">
-      <h2 className={styles.heading}>Continue Watching</h2>
+    <section id="continue-watching" className={styles.row} aria-label={heading}>
+      <header className={styles.head}>
+        <div>
+          <p className={styles.eyebrow}>Pick up where you left off</p>
+          <h2 className={styles.heading}>{heading}</h2>
+        </div>
+
+        <span className="cv-badge cv-badge--outline">
+          {items.length} {items.length === 1 ? "title" : "titles"}
+        </span>
+      </header>
 
       <div className={styles.track}>
         {items.map((entry) => {
@@ -70,6 +83,8 @@ export default function ContinueWatching() {
                   ) : (
                     <span className={styles.fallback}>{entry.title}</span>
                   )}
+
+                  <span className={styles.scrim} aria-hidden="true" />
 
                   <span className={styles.playBadge}>
                     <span className={styles.playCircle}>

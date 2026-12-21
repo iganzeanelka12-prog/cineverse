@@ -1,7 +1,7 @@
 # CineVerse
 
-A Next.js movie and TV discovery site with playback, watchlists, trailers and
-subtitles. All data comes from TMDB, plus the Internet Archive for free films.
+A Next.js movie and TV discovery site with playback, watchlists and trailers. All data comes from TMDB, plus the Internet Archive for some older
+movies with cleared rights.
 
 ## Environment
 
@@ -9,8 +9,7 @@ Create `.env.local` in this folder and set these values:
 
 | Variable | Needed for |
 | --- | --- |
-| `TMDB_ACCESS_TOKEN` | Movies, shows, search, trailers, recommendations, where-to-watch data |
-| `OPENSUBTITLES_API_KEY` | Subtitles search (free key from opensubtitles.com) |
+| `TMDB_ACCESS_TOKEN` | Movies, shows, search, trailers and recommendations |
 | `STREAMING_PROVIDER` | Optional. Set to `external` to turn on the licensed provider |
 | `STREAMING_PROVIDER_NAME` | Optional. Name shown in player messages |
 | `STREAMING_API_BASE_URL` | Provider API base URL, e.g. `https://api.example.com/v1` |
@@ -29,9 +28,9 @@ Create `.env.local` in this folder and set these values:
 
 Every value stays on the server. Never put one in client code.
 
-The free film library uses the Internet Archive and needs no key.
+Some older movies use the Internet Archive and need no key.
 
-Attribution is required by the TMDB and JustWatch terms and is shown in the site footer. The free TMDB API and the Vercel Hobby plan are for non-commercial use.
+Attribution is required by the TMDB terms and is shown in the site footer. The free TMDB API and the Vercel Hobby plan are for non-commercial use.
 
 ## Playback
 
@@ -39,13 +38,15 @@ Attribution is required by the TMDB and JustWatch terms and is shown in the site
 | --- | --- |
 | `/watch/movie/{tmdbId}` | Full player for one movie |
 | `/watch/tv/{tmdbId}?season=1&episode=1` | Episode player, season picker, episode list, previous and next episode |
-| `/watch/{archiveIdentifier}` | Free film from the Internet Archive |
-| `/` | Continue Watching row, from the progress saved on this device |
+| `/watch/{archiveIdentifier}` | Film from the Internet Archive |
+| `/` | Continue Watching for the local profile, from progress saved on this device |
 
 `Watch Now` on a details page opens the matching watch page. The player has
 play and pause, seek, volume, mute, speed, fullscreen, a loading spinner, a
-retry button and an error message. It saves the position in `localStorage`
-under `cineverse:progress` and resumes it on the next visit.
+retry button and an error message. It saves the position for each movie or
+episode under the local profile (`cineverse:progress:<profileId>` in
+`localStorage`) and resumes it on the next visit. The homepage row is titled
+`Continue Watching for <profile name>`.
 
 ### Streaming provider
 
