@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono, Bebas_Neue } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { WatchlistProvider } from "@/components/WatchlistProvider";
 import { ProfileProvider } from "@/components/ProfileProvider";
 import ProfileSetupGate from "@/components/ProfileSetupGate";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
             <SiteFooter />
           </ProfileProvider>
         </WatchlistProvider>
+        <Analytics />
       </body>
     </html>
   );
