@@ -12,6 +12,23 @@ import styles from "./VideoPlayer.module.css";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
+function fullscreenElement() {
+  return (
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement ||
+    document.msFullscreenElement ||
+    null
+  );
+}
+
+/* iPhone Safari has no element fullscreen. Only the video element can go
+   fullscreen, and the call must run directly inside the tap gesture. */
+function needsVideoFullscreen() {
+  if (typeof navigator === "undefined") return false;
+  return /iPhone|iPod/.test(navigator.userAgent || "");
+}
+
 function clock(value) {
   if (!Number.isFinite(value) || value < 0) return "0:00";
 
@@ -173,11 +190,7 @@ export default function VideoPlayer({
      APIs and iOS native video fullscreen. */
   useEffect(() => {
     const sync = () => {
-      const element =
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement;
+      const element = fullscreenElement();
 
       if (element) {
         setFullscreen(element === stageRef.current || element === videoRef.current);
@@ -228,11 +241,7 @@ export default function VideoPlayer({
 
       const stage = stageRef.current;
       const video = videoRef.current;
-      const current =
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement;
+      const current = fullscreenElement();
 
       if (current === stage) {
         if (document.exitFullscreen) {
@@ -346,52 +355,76 @@ export default function VideoPlayer({
     };
   };
 
-  const toggleFullscreen = useCallback(async () => {
+  /* Keep the call synchronous inside the tap or click gesture. An await
+     before the iOS video fallback would cancel the gesture permission. */
+  const toggleFullscreen = useCallback(() => {
     const stage = stageRef.current;
     const video = videoRef.current;
 
     if (!stage) return;
 
-    const current =
-      document.fullscreenElement ||
-      document.webkitFullscreenElement ||
-      document.mozFullScreenElement ||
-      document.msFullscreenElement;
+    const current = fullscreenElement();
 
-    try {
-      if (current) {
-        if (document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if (document.webkitExitFullscreen) {
+    if (current || video?.webkitDisplayingFullscreen) {
+      try {
+        if (current === stage && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (current === stage && document.webkitExitFullscreen) {
           document.webkitExitFullscreen();
-        } else if (document.mozCancelFullScreen) {
+        } else if (current === stage && document.mozCancelFullScreen) {
           document.mozCancelFullScreen();
-        } else if (document.msExitFullscreen) {
+        } else if (current === stage && document.msExitFullscreen) {
           document.msExitFullscreen();
         }
 
-        if (video?.webkitExitFullscreen) {
+        if (video?.webkitDisplayingFullscreen && video.webkitExitFullscreen) {
           video.webkitExitFullscreen();
         }
-      } else if (stage.requestFullscreen) {
-        await stage.requestFullscreen();
-      } else if (stage.webkitRequestFullscreen) {
-        stage.webkitRequestFullscreen();
-      } else if (stage.mozRequestFullScreen) {
-        stage.mozRequestFullScreen();
-      } else if (stage.msRequestFullscreen) {
-        stage.msRequestFullscreen();
-      } else if (video?.webkitEnterFullscreen) {
-        /* iOS Safari only supports fullscreen on the media element. */
-        video.webkitEnterFullscreen();
-      }
-    } catch {
-      /* The browser refused fullscreen; try the iOS media fallback. */
-      try {
-        video?.webkitEnterFullscreen?.();
       } catch {
         /* fullscreen is not available */
       }
+      return;
+    }
+
+    if (needsVideoFullscreen() && video?.webkitEnterFullscreen) {
+      try {
+        video.webkitEnterFullscreen();
+        return;
+      } catch {
+        /* fall through to element fullscreen */
+      }
+    }
+
+    const request =
+      stage.requestFullscreen ||
+      stage.webkitRequestFullscreen ||
+      stage.mozRequestFullScreen ||
+      stage.msRequestFullscreen;
+
+    if (request) {
+      try {
+        const result = request.call(stage);
+
+        if (result && typeof result.catch === "function") {
+          result.catch(() => {
+            /* Element fullscreen was refused; try the media element. */
+            try {
+              video?.webkitEnterFullscreen?.();
+            } catch {
+              /* fullscreen is not available */
+            }
+          });
+        }
+        return;
+      } catch {
+        /* fall through to the media element */
+      }
+    }
+
+    try {
+      video?.webkitEnterFullscreen?.();
+    } catch {
+      /* fullscreen is not available */
     }
   }, []);
 
@@ -585,6 +618,7 @@ export default function VideoPlayer({
       ref={stageRef}
       tabIndex={0}
       onKeyDown={onKeyDown}
+      onPointerDown={scheduleHide}
       onMouseMove={scheduleHide}
       onMouseLeave={() => {
         if (playing) setControls(false);

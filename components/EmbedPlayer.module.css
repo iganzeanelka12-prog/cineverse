@@ -45,6 +45,8 @@
   background: rgba(0, 0, 0, 0.4);
   color: #dcdcdc;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
@@ -165,6 +167,19 @@
 .stage:-ms-fullscreen .frame {
   width: 100%;
   height: 100%;
+}
+
+/* Fixed layer used when the browser has no element fullscreen (iPhone). */
+.pseudoFullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-max);
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
 }
 
 @media (max-width: 640px) {

@@ -14,6 +14,16 @@ import styles from "./EmbedPlayer.module.css";
 const LOAD_TIMEOUT_MS = 20000;
 const SAVE_INTERVAL_MS = 5000;
 
+function fullscreenElement() {
+  return (
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement ||
+    document.msFullscreenElement ||
+    null
+  );
+}
+
 function frameOrigin(src) {
   try {
     return new URL(src).origin;
@@ -76,6 +86,10 @@ export default function EmbedPlayer({
   const stageRef = useRef(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
+  /* iPhone Safari cannot put a page element in fullscreen. A fixed layer
+     fills the screen instead, so the button still works on iPhone. */
+  const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
+  const isFullscreen = fullscreen || pseudoFullscreen;
 
   /* Credits timing is not supplied by the provider, so a configurable
      lead time before the end of the episode is used. */
@@ -171,13 +185,7 @@ export default function EmbedPlayer({
      on ESC by itself; this keeps the button icon in sync. */
   useEffect(() => {
     const sync = () => {
-      const element =
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement;
-
-      setFullscreen(element === stageRef.current);
+      setFullscreen(fullscreenElement() === stageRef.current);
     };
 
     const events = [
@@ -197,7 +205,7 @@ export default function EmbedPlayer({
 
   /* Keep ESC handling explicit, but only act while fullscreen is active. */
   useEffect(() => {
-    if (!fullscreen) return undefined;
+    if (!isFullscreen) return undefined;
 
     const onKey = (event) => {
       if (event.key !== "Escape") return;
@@ -208,13 +216,12 @@ export default function EmbedPlayer({
       const stage = stageRef.current;
       if (!stage) return;
 
-      const current =
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement;
+      if (pseudoFullscreen) {
+        setPseudoFullscreen(false);
+        return;
+      }
 
-      if (current !== stage) return;
+      if (fullscreenElement() !== stage) return;
 
       if (document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
@@ -229,22 +236,33 @@ export default function EmbedPlayer({
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [fullscreen]);
+  }, [isFullscreen, pseudoFullscreen]);
 
-  const toggleFullscreen = async () => {
+  /* The fixed layer covers the page, so stop the page behind it from
+     scrolling while it is active. */
+  useEffect(() => {
+    if (!pseudoFullscreen) return undefined;
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [pseudoFullscreen]);
+
+  /* Stay synchronous inside the tap or click gesture so the browser
+     grants fullscreen on mobile. */
+  const toggleFullscreen = () => {
     const stage = stageRef.current;
     if (!stage) return;
 
-    const current =
-      document.fullscreenElement ||
-      document.webkitFullscreenElement ||
-      document.mozFullScreenElement ||
-      document.msFullscreenElement;
+    const current = fullscreenElement();
 
-    try {
-      if (current === stage) {
+    if (current === stage) {
+      try {
         if (document.exitFullscreen) {
-          await document.exitFullscreen();
+          document.exitFullscreen().catch(() => {});
         } else if (document.webkitExitFullscreen) {
           document.webkitExitFullscreen();
         } else if (document.mozCancelFullScreen) {
@@ -252,24 +270,46 @@ export default function EmbedPlayer({
         } else if (document.msExitFullscreen) {
           document.msExitFullscreen();
         }
-      } else if (stage.requestFullscreen) {
-        await stage.requestFullscreen();
-      } else if (stage.webkitRequestFullscreen) {
-        stage.webkitRequestFullscreen();
-      } else if (stage.mozRequestFullScreen) {
-        stage.mozRequestFullScreen();
-      } else if (stage.msRequestFullscreen) {
-        stage.msRequestFullscreen();
+      } catch {
+        /* Fullscreen was already closed. */
+      }
+      return;
+    }
+
+    if (pseudoFullscreen) {
+      setPseudoFullscreen(false);
+      return;
+    }
+
+    const request =
+      stage.requestFullscreen ||
+      stage.webkitRequestFullscreen ||
+      stage.mozRequestFullScreen ||
+      stage.msRequestFullscreen;
+
+    if (!request) {
+      setPseudoFullscreen(true);
+      return;
+    }
+
+    try {
+      const result = request.call(stage);
+
+      if (result && typeof result.catch === "function") {
+        result.catch(() => setPseudoFullscreen(true));
       }
     } catch {
-      /* Fullscreen is not available in this browser. */
+      setPseudoFullscreen(true);
     }
   };
 
   const retry = useCallback(() => setReloadToken((value) => value + 1), []);
 
   return (
-    <div className={styles.stage} ref={stageRef}>
+    <div
+      className={`${styles.stage} ${pseudoFullscreen ? styles.pseudoFullscreen : ""}`}
+      ref={stageRef}
+    >
       {poster && (
         <img
           className={`${styles.poster} ${loaded ? styles.posterHidden : ""}`}
@@ -285,6 +325,8 @@ export default function EmbedPlayer({
         title={`${title} player`}
         allow="autoplay; fullscreen; encrypted-media; picture-in-picture; web-share"
         allowFullScreen
+        webkitallowfullscreen="true"
+        mozallowfullscreen="true"
         referrerPolicy="origin-when-cross-origin"
         onLoad={() => setFrame({ key: sourceKey, loaded: true, failed: false })}
       />
@@ -293,9 +335,10 @@ export default function EmbedPlayer({
         type="button"
         className={styles.fullscreenButton}
         onClick={toggleFullscreen}
-        aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+        aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+        aria-pressed={isFullscreen}
       >
-        {fullscreen ? <ShrinkIcon /> : <ExpandIcon />}
+        {isFullscreen ? <ShrinkIcon /> : <ExpandIcon />}
       </button>
 
       {failed && (

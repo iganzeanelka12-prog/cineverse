@@ -43,6 +43,8 @@
   color: #fff;
   cursor: pointer;
   transform: translate(-50%, -50%);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
@@ -245,6 +247,8 @@
   background: none;
   color: #fff;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background 0.15s ease;
 }
 
@@ -397,8 +401,11 @@
 .stage:-webkit-full-screen,
 .stage:-moz-full-screen,
 .stage:-ms-fullscreen {
+  position: fixed;
+  inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   max-width: none;
   max-height: none;
   aspect-ratio: auto;

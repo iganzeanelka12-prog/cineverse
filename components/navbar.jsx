@@ -8,6 +8,7 @@ import { posterUrl, titleHref, titleOf, yearOf, mediaTypeOf, GENRE_OPTIONS } fro
 import { yearOptions } from "@/lib/discover";
 import { useProfile } from "./ProfileProvider";
 import ProfileDialog from "./ProfileDialog";
+import SeasonalDecor from "./SeasonalDecor";
 import styles from "./navbar.module.css";
 
 const PRIMARY_LINKS = [
@@ -279,6 +280,7 @@ export default function Navbar({ logo = "CINEVERSE", onSearch }) {
             <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
               <path d="M2.5 1.6v8.8L10.5 6z" />
             </svg>
+            <SeasonalDecor />
           </span>
           <span className={styles.word}>{logo}</span>
         </Link>
