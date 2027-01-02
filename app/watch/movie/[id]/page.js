@@ -128,7 +128,7 @@ export default async function MovieWatchPage({ params }) {
               <p className={styles.noticeText}>
                 {status.configured
                   ? `${status.name} did not return a stream for this film. Try again later.`
-                  : "CineVerse plays a film only when a licensed provider or a free copy with cleared rights is available. This title has neither right now."}
+                  : "The player is not ready for this film right now. Try again later."}
               </p>
               <div className={styles.noticeActions}>
                 <Link
