@@ -24,7 +24,7 @@ Create `.env.local` in this folder and set these values:
 | `STREAMING_PLAYER_TYPE` | Optional. `video` (default) or `iframe` for a provider that supplies its own player page |
 | `STREAMING_EMBED_MOVIE_PATH` | Optional. Default `/embed/movie/{tmdbId}` |
 | `STREAMING_EMBED_TV_PATH` | Optional. Default `/embed/tv/{tmdbId}/{season}/{episode}` |
-| `STREAMING_EMBED_KEY_PARAM` | Optional. Query parameter for the key. Default `apikey` |
+| `STREAMING_EMBED_KEY_PARAM` | Optional. Query parameter for the key. Empty by default, so no key is needed |
 
 Every value stays on the server. Never put one in client code.
 
